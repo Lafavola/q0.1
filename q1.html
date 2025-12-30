@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>استماع للقرآن الكريم</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: 'Tajawal', sans-serif;
+    background: url("https://up6.cc/2025/10/176693997157531.png") no-repeat center center fixed;
+    background-size: cover;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+/* البطاقة الزجاجية */
+.glass-card {
+    width: 100%;
+    max-width: 400px;
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.35);
+    backdrop-filter: blur(18px);
+    border-radius: 20px;
+    padding: 16px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+    text-align: center;
+    position: relative;
+    margin-bottom: 12px;
+}
+
+/* زر التشغيل */
+.control-btn {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: rgba(0,0,0,0.45);
+    color: #fff;
+    border: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    font-size: 14px;
+    cursor: pointer;
+    display: none;
+}
+
+/* زر تغيير لون النص */
+.text-color-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(0,0,0,0.45);
+    color: #fff;
+    border: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+/* الصورة */
+.reciter-img {
+    width: 100%;
+    aspect-ratio: 16/9;
+    border-radius: 14px;
+    background: url("https://up6.cc/2025/10/176694741106892.png") no-repeat center;
+    background-size: cover;
+    margin-bottom: 12px;
+}
+
+/* النصوص */
+.surah {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.reciter {
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.hint {
+    font-size: 12px;
+    margin-bottom: 10px;
+}
+
+/* مشغل الصوت */
+audio {
+    width: 100%;
+    margin-top: 10px;
+}
+
+/* الصدقة */
+.charity-note {
+    margin-top: 10px;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+/* الحقوق */
+.footer-note {
+    font-size: 12px;
+    text-align: center;
+    margin-top: 8px;
+}
+
+/* درجات الأسود */
+.text-dark-1 { color: #000; }
+.text-dark-2 { color: #222; }
+.text-dark-3 { color: #444; }
+.text-dark-4 { color: #666; }
+</style>
+</head>
+
+<body>
+
+<div class="glass-card">
+    <button class="control-btn" id="controlBtn">⏸</button>
+    <button class="text-color-btn" id="textColorBtn">◐</button>
+
+    <div class="reciter-img"></div>
+
+    <div class="surah text-target">سورة يوسف</div>
+    <div class="reciter text-target">تلاوة القارئ - محمد هشام</div>
+
+    <div class="hint text-target" id="hintText">اضغط على الشاشة لتفعيل الصوت</div>
+
+    <audio id="audioPlayer" controls></audio>
+
+    <div class="charity-note text-target">
+         💚
+    </div>
+</div>
+
+<div class="footer-note text-target">
+    © جميع الحقوق محفوظة. تصميم، برمجة، فكرة، مملوكة لـ هاني الشريف.
+</div>
+
+<script>
+/* الصوت */
+let activated = false;
+let playing = true;
+
+const audio = document.getElementById("audioPlayer");
+const btn = document.getElementById("controlBtn");
+const hint = document.getElementById("hintText");
+
+audio.src = "https://ia801405.us.archive.org/31/items/002_20221105_20221105_1355/012.mp3";
+audio.preload = "auto";
+
+function activateSound() {
+    if (activated) return;
+    audio.play().catch(()=>{});
+    btn.style.display = "block";
+    hint.style.display = "none";
+    activated = true;
+}
+
+btn.onclick = (e) => {
+    e.stopPropagation();
+    if (playing) {
+        audio.pause();
+        btn.textContent = "▶";
+    } else {
+        audio.play();
+        btn.textContent = "⏸";
+    }
+    playing = !playing;
+};
+
+document.addEventListener("click", activateSound, { once: true });
+
+/* حفظ لون النص */
+const textColors = ["text-dark-1","text-dark-2","text-dark-3","text-dark-4"];
+const STORAGE_KEY = "quranTextColor";
+const colorBtn = document.getElementById("textColorBtn");
+const textTargets = document.querySelectorAll(".text-target");
+
+function applyColor(index) {
+    textTargets.forEach(el => {
+        textColors.forEach(c => el.classList.remove(c));
+        el.classList.add(textColors[index]);
+    });
+}
+
+let colorIndex = localStorage.getItem(STORAGE_KEY);
+colorIndex = colorIndex !== null ? parseInt(colorIndex) : 0;
+applyColor(colorIndex);
+
+colorBtn.onclick = (e) => {
+    e.stopPropagation();
+    colorIndex = (colorIndex + 1) % textColors.length;
+    applyColor(colorIndex);
+    localStorage.setItem(STORAGE_KEY, colorIndex);
+};
+</script>
+
+</body>
+</html>
